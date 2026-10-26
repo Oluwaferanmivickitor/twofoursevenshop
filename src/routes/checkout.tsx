@@ -5,19 +5,14 @@ import { PageLayout } from "@/components/PageLayout";
 import { useCart } from "@/lib/cart";
 import { formatNgn, formatEur } from "@/lib/products";
 import { submitOrder } from "@/lib/orders.functions";
-import { deliveryFee } from "@/lib/order-lifecycle";
 import { fileToBase64 } from "@/lib/file-to-base64";
-import { getStoreSettings, listDeliveryLocations, type DeliveryLocation } from "@/lib/store.functions";
+import { listDeliveryLocations, type DeliveryLocation } from "@/lib/store.functions";
 
 const WHATSAPP_NUMBER = "2348060063068";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { property: "og:title", content: "Checkout — TWOFOURSEVEN" },
-      { property: "og:description", content: "Secure on-site checkout with bank transfer and receipt upload." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
       { title: "Checkout — TWOFOURSEVEN" },
       { name: "description", content: "Secure on-site checkout with bank transfer and receipt upload." },
     ],
@@ -65,13 +60,11 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<"bank" | "card">("bank");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [threshold, setThreshold] = useState(0);
   const [locations, setLocations] = useState<DeliveryLocation[]>([]);
   const [locationId, setLocationId] = useState<string>("");
 
   useEffect(() => {
     let cancelled = false;
-    getStoreSettings().then(s => { if (!cancelled) setThreshold(s.freeDeliveryThresholdNgn); }).catch(() => {});
     listDeliveryLocations()
       .then((rows) => {
         if (cancelled) return;
@@ -86,14 +79,14 @@ function CheckoutPage() {
   const selectedLocation = locations.find((l) => l.id === locationId) ?? null;
   const isOther = locationId === OTHER;
 
-  const shippingNgn = deliveryFee(subtotalNgn,
+  const shippingNgn =
     items.length === 0 || isOther
       ? 0
       : selectedLocation
         ? selectedLocation.feeNgn
         : locations.length > 0
           ? 0
-          : SHIPPING_NGN, threshold);
+          : SHIPPING_NGN;
   const totalNgn = subtotalNgn + shippingNgn;
 
   const canContinueStep1 = useMemo(
@@ -147,7 +140,6 @@ function CheckoutPage() {
           items: items.map((i) => ({
             slug: i.slug,
             name: i.name,
-            image: i.image,
             color: i.color,
             size: i.size,
             priceNgn: i.priceNgn,
@@ -160,7 +152,6 @@ function CheckoutPage() {
           receipt: receiptPayload,
         },
       });
-      sessionStorage.setItem("twofourseven-order-email", details.email);
       clear();
       navigate({ to: "/thank-you", search: { ref: orderRef } });
     } catch (e) {
