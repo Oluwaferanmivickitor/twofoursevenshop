@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -44,6 +45,7 @@ export type Database = {
       delivery_locations: {
         Row: {
           created_at: string
+          estimated_days: string
           fee_ngn: number
           id: string
           is_active: boolean
@@ -51,8 +53,10 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
+          estimated_days?: string
           fee_ngn?: number
           id?: string
           is_active?: boolean
@@ -62,6 +66,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          estimated_days?: string
           fee_ngn?: number
           id?: string
           is_active?: boolean
@@ -74,101 +79,169 @@ export type Database = {
       hero_slides: {
         Row: {
           alt: string
+          caption: string
           created_at: string
           id: string
           image_url: string
           is_active: boolean
+          link_url: string
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alt?: string
+          caption?: string
           created_at?: string
           id?: string
           image_url: string
           is_active?: boolean
+          link_url?: string
           sort_order?: number
           updated_at?: string
         }
         Update: {
           alt?: string
+          caption?: string
           created_at?: string
           id?: string
           image_url?: string
           is_active?: boolean
+          link_url?: string
           sort_order?: number
           updated_at?: string
         }
         Relationships: []
+      }
+      order_activity: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_label: string
+          created_at: string
+          from_status: string | null
+          id: string
+          order_id: string
+          to_status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_label?: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          order_id: string
+          to_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_label?: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          order_id?: string
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_activity_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       orders: {
         Row: {
           address: string
           city: string
           country: string
+          courier_name: string
           created_at: string
           delivery_location: string
           email: string
           full_name: string
           id: string
-          items: Json
+          internal_notes: string
+          items: NonNullable<Json>
+          lifecycle_status: string
           notified: boolean
           payment_method: string
+          payment_status: string
           phone: string
           postal: string
           receipt_path: string | null
           reference: string
           shipping_ngn: number
+          stage_timestamps: NonNullable<Json>
           state: string
           status: string
           subtotal_ngn: number
           total_ngn: number
+          tracking_number: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           city: string
           country: string
+          courier_name?: string
           created_at?: string
           delivery_location?: string
           email: string
           full_name: string
           id?: string
-          items?: Json
+          internal_notes?: string
+          items?: NonNullable<Json>
+          lifecycle_status?: string
           notified?: boolean
           payment_method?: string
+          payment_status?: string
           phone: string
           postal?: string
           receipt_path?: string | null
           reference: string
           shipping_ngn?: number
+          stage_timestamps?: NonNullable<Json>
           state?: string
           status?: string
           subtotal_ngn?: number
           total_ngn?: number
+          tracking_number?: string
           updated_at?: string
         }
         Update: {
           address?: string
           city?: string
           country?: string
+          courier_name?: string
           created_at?: string
           delivery_location?: string
           email?: string
           full_name?: string
           id?: string
-          items?: Json
+          internal_notes?: string
+          items?: NonNullable<Json>
+          lifecycle_status?: string
           notified?: boolean
           payment_method?: string
+          payment_status?: string
           phone?: string
           postal?: string
           receipt_path?: string | null
           reference?: string
           shipping_ngn?: number
+          stage_timestamps?: NonNullable<Json>
           state?: string
           status?: string
           subtotal_ngn?: number
           total_ngn?: number
+          tracking_number?: string
           updated_at?: string
         }
         Relationships: []
@@ -176,37 +249,40 @@ export type Database = {
       products: {
         Row: {
           category: string
-          colors: Json
+          colors: NonNullable<Json>
           created_at: string
           description: string
           discount_percent: number
-          gallery: Json
+          gallery: NonNullable<Json>
           id: string
           image: string
           in_stock: boolean
           is_archived: boolean
           name: string
           price_ngn: number
-          sizes: Json
+          size_stock: NonNullable<Json>
+          sizes: NonNullable<Json>
           slug: string
           sort_order: number
           stock_quantity: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
-          colors?: Json
+          colors?: NonNullable<Json>
           created_at?: string
           description?: string
           discount_percent?: number
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image?: string
           in_stock?: boolean
           is_archived?: boolean
           name: string
           price_ngn: number
-          sizes?: Json
+          size_stock?: NonNullable<Json>
+          sizes?: NonNullable<Json>
           slug: string
           sort_order?: number
           stock_quantity?: number
@@ -214,22 +290,39 @@ export type Database = {
         }
         Update: {
           category?: string
-          colors?: Json
+          colors?: NonNullable<Json>
           created_at?: string
           description?: string
           discount_percent?: number
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image?: string
           in_stock?: boolean
           is_archived?: boolean
           name?: string
           price_ngn?: number
-          sizes?: Json
+          size_stock?: NonNullable<Json>
+          sizes?: NonNullable<Json>
           slug?: string
           sort_order?: number
           stock_quantity?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      store_settings: {
+        Row: {
+          free_delivery_threshold_ngn: number
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          free_delivery_threshold_ngn?: number
+          id?: string
+        }
+        Update: {
+          free_delivery_threshold_ngn?: number
+          id?: string
         }
         Relationships: []
       }
@@ -240,6 +333,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
